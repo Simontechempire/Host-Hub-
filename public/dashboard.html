@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host Hub Dashboard</title>
+<style>body{font-family:system-ui;background:#0a0a0a;color:#fff;margin:0;padding:24px}input,button{padding:12px;margin:6px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}button{background:#fff;color:#000;font-weight:700;cursor:pointer}.card{background:#111;border:1px solid #222;padding:16px;border-radius:12px;margin:12px 0}</style>
+</head><body>
+<h1>Host Hub Dashboard</h1><button onclick="logout()">Logout</button>
+<div class="card"><h3>New Project</h3><input id="pname" placeholder="Project Name e.g my-website"><br><input id="repo" placeholder="GitHub Repo URL https://github.com/..."><br><input id="start" placeholder="Start command - npm start"><br><button onclick="createProject()">Create Project</button></div>
+<div id="list"></div>
+<script>
+const token=localStorage.getItem('token'); if(!token) location.href='/';
+async function load(){ const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+token}}); const data=await r.json(); document.getElementById('list').innerHTML=data.map(p=>`<div class="card"><b>${p.name}</b> - ${p.status}<br>Repo: ${p.repo_url}<br>Link: https://${p.subdomain}.hosthub.com<br><button onclick="deploy(${p.id})">Deploy Now</button> <button onclick="logs(${p.id})">View Logs</button><div id="logs-${p.id}"></div></div>`).join('')||'No projects yet'; }
+async function createProject(){ const name=document.getElementById('pname').value, repo_url=document.getElementById('repo').value, start_command=document.getElementById('start').value||'npm start'; const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,repo_url,start_command})}); const d=await r.json(); if(d.id) load(); else alert(d.error); }
+async function deploy(id){ await fetch(`/api/projects/${id}/deploy`,{method:'POST',headers:{Authorization:'Bearer '+token}}); alert('Deploy started - check logs in 30s'); }
+async function logs(id){ const r=await fetch(`/api/projects/${id}/deploys`,{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); document.getElementById('logs-'+id).innerHTML='<pre>'+(d[0]?.logs||'No logs yet')+'</pre>'; }
+function logout(){ localStorage.removeItem('token'); location.href='/'; }
+load();
+</script></body></html>
