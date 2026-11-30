@@ -1,15 +1,23 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// Render gives DATABASE_URL like postgres://user:pass@host:5432/db
-// Local docker gives postgres://postgres:password@localhost:5432/hosthub
-const connectionString = process.env.DATABASE_URL || 'postgres://postgres:password@localhost:5432/hosthub';
-const isRender = !!process.env.RENDER || connectionString.includes('render.com') || connectionString.includes('onrender.com');
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  console.log('❌ CRITICAL: DATABASE_URL is MISSING in Render Environment Variables!');
+  console.log('❌ Go to Render > Your Service > Environment > Add DATABASE_URL from your Postgres');
+  console.log('❌ Falling back to localhost (will fail on Render) - for local dev only');
+}
+
+const finalUrl = connectionString || 'postgres://postgres:password@localhost:5432/hosthub';
+const isRemote = finalUrl.includes('render.com') || finalUrl.includes('onrender.com') || finalUrl.includes('dpg-');
+
+console.log(`DB host: ${isRemote ? 'Render Postgres (remote)' : 'localhost (local)'}`);
+console.log(`DATABASE_URL set: ${!!connectionString}`);
 
 const pool = new Pool({
-  connectionString,
-  // Render Postgres REQUIRES SSL, local Docker does NOT
-  ssl: isRender ? { rejectUnauthorized: false } : false,
+  connectionString: finalUrl,
+  ssl: isRemote ? { rejectUnauthorized: false } : false,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
@@ -52,7 +60,8 @@ async function initDb(retries = 10) {
       console.log('Host Hub DB ready');
       return;
     } catch (e) {
-      console.log(`DB not ready yet, retry ${i}/${retries} - ${e.message}`);
+      const msg = e.message || JSON.stringify(e.errors || e);
+      console.log(`DB not ready yet, retry ${i}/${retries} - ${msg.slice(0, 200)}`);
       if (i === retries) throw e;
       await new Promise(r => setTimeout(r, 5000));
     }
