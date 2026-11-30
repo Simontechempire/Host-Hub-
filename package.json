@@ -1,0 +1,19 @@
+{
+  "name": "host-hub",
+  "version": "1.0.0",
+  "description": "Host Hub - Real Cloud Hosting Platform like Render",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "dotenv": "^16.4.5"
+  }
+}
