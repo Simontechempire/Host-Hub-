@@ -1,17 +1,239 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Host Hub Dashboard</title>
-<style>body{font-family:system-ui;background:#0a0a0a;color:#fff;margin:0;padding:24px}input,button{padding:12px;margin:6px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}button{background:#fff;color:#000;font-weight:700;cursor:pointer}.card{background:#111;border:1px solid #222;padding:16px;border-radius:12px;margin:12px 0}</style>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host Hub — Dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#08080a;--sidebar:#0d0d10;--card:#121215;--border:#232327;--muted:#9a9a9a;--white:#fff;--green:#22c55e;--yellow:#eab308;--red:#ef4444}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#fff;margin:0;display:flex;min-height:100vh}
+aside{width:240px;background:var(--sidebar);border-right:1px solid var(--border);padding:20px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside b{font-size:22px}
+aside b span{color:#888;font-weight:400;font-size:16px}
+aside nav{margin-top:28px;display:flex;flex-direction:column;gap:6px}
+aside nav button{text-align:left;background:transparent;color:#ccc;border:0;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+aside nav button.active{background:#1f1f23;color:#fff}
+aside nav button:hover{background:#1a1a1e}
+aside .foot{position:absolute;bottom:20px;left:20px;right:20px;color:var(--muted);font-size:12px}
+main{flex:1;min-width:0;padding:28px;max-width:1080px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:28px;margin:0}
+.top p{color:var(--muted);margin:6px 0 0}
+input,select,button{padding:12px 14px;border-radius:8px;border:1px solid #333;background:#111;color:#fff;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#fff}
+button{background:#fff;color:#000;font-weight:700;cursor:pointer;border:1px solid #fff}
+button.ghost{background:transparent;color:#fff;border-color:#333}
+button.danger{background:transparent;color:#ff6b6b;border-color:#442222}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:14px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--border);padding:16px;border-radius:12px}
+.stat b{font-size:26px;display:block}
+.stat span{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.live{background:#052e16;color:#4ade80;border:1px solid #14532d}
+.badge.building{background:#422006;color:#facc15;border:1px solid #713f12}
+.badge.failed{background:#450a0a;color:#f87171;border:1px solid #7f1d1d}
+.badge.created{background:#111;color:#aaa;border:1px solid #333}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+pre{background:#000;border:1px solid #222;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}
+a{color:#fff}
+.muted{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{padding:9px 14px;font-size:13px}
+.tabs button.active{background:#fff;color:#000}
+.project-row{cursor:pointer}
+.project-row:hover{border-color:#444}
+.env-row{display:flex;gap:8px;margin-bottom:8px}
+.env-row input{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}
+.modal.open{display:flex}
+.modal-box{background:#121215;border:1px solid #333;border-radius:16px;max-width:720px;width:100%;padding:24px}
+@media(max-width:800px){body{flex-direction:column}aside{width:100%;height:auto;position:static}aside .foot{position:static;margin-top:20px}.grid{grid-template-columns:1fr 1fr}main{padding:16px}}
+</style>
 </head><body>
-<h1>Host Hub Dashboard</h1><button onclick="logout()">Logout</button>
-<div class="card"><h3>New Project</h3><input id="pname" placeholder="Project Name e.g my-website"><br><input id="repo" placeholder="GitHub Repo URL https://github.com/..."><br><input id="start" placeholder="Start command - npm start"><br><button onclick="createProject()">Create Project</button></div>
-<div id="list"></div>
+
+<aside>
+  <b>Host Hub <span>Hub</span></b>
+  <nav>
+    <button id="nav-projects" class="active" onclick="showView('projects')">📦 Projects</button>
+    <button id="nav-new" onclick="showView('new')">＋ New Project</button>
+    <button id="nav-deploys" onclick="showView('deploys')">🚀 Deploys</button>
+    <button id="nav-settings" onclick="showView('settings')">⚙️ Settings</button>
+  </nav>
+  <div class="foot">
+    <div id="userEmail" style="color:#fff;font-size:13px">—</div>
+    <div style="margin-top:8px"><button class="ghost" style="width:100%" onclick="logout()">Logout</button></div>
+    <div style="margin-top:12px">Host Hub • Real Hosting<br>API: /api/projects</div>
+  </div>
+</aside>
+
+<main>
+  <!-- PROJECTS VIEW -->
+  <div id="view-projects">
+    <div class="top"><div><h1>Projects</h1><p>Deploy from 【entity-GitHub¦canonical_name=GitHub】. Get a live link. Like Render.</p></div><button onclick="load(true)">↻ Refresh</button></div>
+    <div class="grid">
+      <div class="stat"><b id="totalCount">0</b><span>Total Projects</span></div>
+      <div class="stat"><b id="liveCount" style="color:#4ade80">0</b><span>Live</span></div>
+      <div class="stat"><b id="buildingCount" style="color:#facc15">0</b><span>Building</span></div>
+      <div class="stat"><b id="failedCount" style="color:#f87171">0</b><span>Failed</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px"><input id="search" placeholder="Search projects..." oninput="renderList()" style="flex:1"><select id="filter" onchange="renderList()"><option value="all">All Status</option><option value="live">Live</option><option value="building">Building</option><option value="failed">Failed</option><option value="created">Created</option></select></div>
+    <div id="list"></div>
+  </div>
+
+  <!-- NEW PROJECT VIEW -->
+  <div id="view-new" style="display:none">
+    <h1>New Project</h1><p class="muted">Connect a 【entity-GitHub¦canonical_name=GitHub】 repo. Host Hub builds it in Docker.</p>
+    <div class="card">
+      <input id="pname" placeholder="Project Name — e.g my-website" style="width:100%">
+      <input id="repo" placeholder="【entity-GitHub¦canonical_name=GitHub】 Repo URL — https://github.com/username/repo" style="width:100%">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="ptype" style="flex:1"><option value="web-service">Web Service — App / API</option><option value="static-site">Static Site — Website</option><option value="background-worker">Background Worker</option></select>
+        <input id="start" placeholder="Start command — npm start" style="flex:1.5">
+        <input id="branch" placeholder="Branch — main" value="main" style="flex:.7">
+      </div>
+      <h4 style="margin:16px 0 8px">Environment Variables (optional)</h4>
+      <div id="envList"><div class="env-row"><input placeholder="KEY e.g PORT"><input placeholder="VALUE e.g 3000"></div></div>
+      <button class="ghost" onclick="addEnv()">+ Add Env Var</button>
+      <div class="row"><button onclick="createProject()" id="createBtn">+ Create Project</button><span id="createMsg" class="muted"></span></div>
+      <p class="muted">Env vars are saved with the project in this dashboard and sent to deploy. Your server.js must store them if you want them persistent — for now they are used for the deploy command display.</p>
+    </div>
+  </div>
+
+  <!-- DEPLOYS VIEW -->
+  <div id="view-deploys" style="display:none">
+    <h1>Deploys</h1><p class="muted">Latest deploys across all projects. Click a project to see full logs.</p>
+    <div id="deploysList"></div>
+  </div>
+
+  <!-- SETTINGS VIEW -->
+  <div id="view-settings" style="display:none">
+    <h1>Settings</h1>
+    <div class="card"><h3 style="margin:0">Account</h3><p class="muted">Email: <span id="settingsEmail">—</span></p><button class="ghost" onclick="logout()">Logout</button></div>
+    <div class="card"><h3 style="margin:0">API</h3><p class="muted">Base URL: <code id="apiUrl"></code><br>Token is stored in localStorage as <code>token</code>. Do not share it.</p><button class="ghost" onclick="copyToken()">Copy Token (for debugging)</button></div>
+    <div class="card"><h3 style="margin:0">Danger</h3><p class="muted">Clear local session only. Projects stay on server.</p><button class="danger" onclick="logout()">Clear Session & Logout</button></div>
+  </div>
+</main>
+
+<!-- PROJECT DETAIL MODAL -->
+<div class="modal" id="detailModal"><div class="modal-box">
+  <div style="display:flex;justify-content:space-between;gap:12px"><h2 id="detailTitle" style="margin:0">Project</h2><button class="ghost" onclick="closeDetail()">✕ Close</button></div>
+  <div id="detailBody" style="margin-top:16px"></div>
+</div></div>
+
 <script>
-const token=localStorage.getItem('token'); if(!token) location.href='/';
-async function load(){ const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+token}}); const data=await r.json(); document.getElementById('list').innerHTML=data.map(p=>`<div class="card"><b>${p.name}</b> - ${p.status}<br>Repo: ${p.repo_url}<br>Link: https://${p.subdomain}.hosthub.com<br><button onclick="deploy(${p.id})">Deploy Now</button> <button onclick="logs(${p.id})">View Logs</button><div id="logs-${p.id}"></div></div>`).join('')||'No projects yet'; }
-async function createProject(){ const name=document.getElementById('pname').value, repo_url=document.getElementById('repo').value, start_command=document.getElementById('start').value||'npm start'; const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,repo_url,start_command})}); const d=await r.json(); if(d.id) load(); else alert(d.error); }
-async function deploy(id){ await fetch(`/api/projects/${id}/deploy`,{method:'POST',headers:{Authorization:'Bearer '+token}}); alert('Deploy started - check logs in 30s'); }
-async function logs(id){ const r=await fetch(`/api/projects/${id}/deploys`,{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); document.getElementById('logs-'+id).innerHTML='<pre>'+(d[0]?.logs||'No logs yet')+'</pre>'; }
-function logout(){ localStorage.removeItem('token'); location.href='/'; }
+const token = localStorage.getItem('token');
+if(!token) location.href='/';
+let allProjects=[];
+let autoRefresh=null;
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function badge(st){const s=(st||'created').toLowerCase();if(s==='live')return `<span class="badge live">● LIVE</span>`;if(s==='building')return `<span class="badge building">● BUILDING</span>`;if(s==='failed')return `<span class="badge failed">● FAILED</span>`;return `<span class="badge created">● CREATED</span>`}
+function showView(v){
+  ['projects','new','deploys','settings'].forEach(x=>{
+    document.getElementById('view-'+x).style.display = x===v ? 'block':'none';
+    document.getElementById('nav-'+x).classList.toggle('active', x===v);
+  });
+  if(v==='deploys') loadDeploys();
+}
+function addEnv(){
+  const d=document.createElement('div');d.className='env-row';d.innerHTML=`<input placeholder="KEY"><input placeholder="VALUE">`;
+  document.getElementById('envList').appendChild(d);
+}
+function getEnvs(){
+  const rows=[...document.querySelectorAll('#envList .env-row')];
+  const out={}; rows.forEach(r=>{const k=r.children[0].value.trim(),val=r.children[1].value.trim(); if(k) out[k]=val;});
+  return out;
+}
+async function load(silent){
+  try{
+    const r=await fetch('/api/projects',{headers:{Authorization:'Bearer '+token}});
+    if(r.status===401){logout();return;}
+    const data=await r.json(); allProjects=Array.isArray(data)?data:[STRIPPED]
+    document.getElementById('totalCount').innerText=allProjects.length;
+    document.getElementById('liveCount').innerText=allProjects.filter(p=>p.status==='live').length;
+    document.getElementById('buildingCount').innerText=allProjects.filter(p=>p.status==='building').length;
+    document.getElementById('failedCount').innerText=allProjects.filter(p=>p.status==='failed').length;
+    renderList();
+  }catch(e){ if(!silent) document.getElementById('list').innerHTML=`<div class="card">Cannot connect to API.<br><span class="muted">${esc(e.message)}</span></div>`; }
+}
+function renderList(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const f=document.getElementById('filter').value;
+  let list=allProjects.filter(p=>{const m=(p.name+' '+p.repo_url+' '+p.subdomain).toLowerCase().includes(q); const mf=f==='all'||p.status===f; return m&&mf;});
+  if(!list.length){document.getElementById('list').innerHTML=`<div class="card">No projects found.<br><span class="muted">Create one in New Project.</span></div>`;return;}
+  document.getElementById('list').innerHTML=list.map(p=>`
+    <div class="card project-row" onclick="openDetail(${p.id})">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(p.name)}</b> ${badge(p.status)}</div><span class="muted">${esc(p.type||'web-service')} • ${new Date(p.created_at).toLocaleString()}</span></div>
+      <div class="muted" style="margin-top:8px;word-break:break-all">Repo: ${esc(p.repo_url)}</div>
+      <div style="margin-top:6px">Link: <a href="https://${esc(p.subdomain)}.hosthub.com" target="_blank" onclick="event.stopPropagation()">https://${esc(p.subdomain)}.hosthub.com</a> <button class="ghost" style="padding:6px 10px;font-size:12px" onclick="event.stopPropagation();copyLink('${esc(p.subdomain)}')">Copy</button></div>
+      <div class="row" onclick="event.stopPropagation()"><button onclick="deploy(${p.id},this)">▶ Deploy</button><button class="ghost" onclick="logsInline(${p.id},this)">View Logs</button><button class="ghost" onclick="openDetail(${p.id})">Open Details →</button></div>
+      <div id="logs-${p.id}" style="display:none;margin-top:12px"><pre>Loading...</pre></div>
+      <div id="deploy-msg-${p.id}" class="muted" style="margin-top:8px"></div>
+    </div>`).join('');
+}
+async function createProject(){
+  const name=document.getElementById('pname').value.trim();
+  const repo_url=document.getElementById('repo').value.trim();
+  const start_command=document.getElementById('start').value.trim()||'npm start';
+  const type=document.getElementById('ptype').value;
+  const branch=document.getElementById('branch').value.trim()||'main';
+  const env=getEnvs();
+  const msg=document.getElementById('createMsg');
+  if(!name||!repo_url){msg.innerText='Name and GitHub URL required.';return;}
+  if(!repo_url.startsWith('https://github.com/')){msg.innerText='Repo must be GitHub URL.';return;}
+  const btn=document.getElementById('createBtn'); btn.disabled=true; btn.innerText='Creating...'; msg.innerText='';
+  try{
+    const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,repo_url,start_command,type,branch,env})});
+    const d=await r.json();
+    if(d.id){document.getElementById('pname').value='';document.getElementById('repo').value='';document.getElementById('start').value='';msg.innerText='Created. Click Deploy.';load();showView('projects');}
+    else msg.innerText=d.error||'Failed';
+  }catch(e){msg.innerText='Network: '+e.message;}
+  btn.disabled=false; btn.innerText='+ Create Project';
+}
+async function deploy(id,btn){
+  const el=document.getElementById('deploy-msg-'+id); if(el) el.innerText='Deploy started — building in Docker. Logs in 20-30s.';
+  if(btn){btn.disabled=true;btn.innerText='Deploying...';}
+  try{await fetch(`/api/projects/${id}/deploy`,{method:'POST',headers:{Authorization:'Bearer '+token}});}catch(e){if(el) el.innerText='Deploy failed: '+e.message;}
+  setTimeout(()=>{logsInline(id); if(btn){btn.disabled=false;btn.innerText='▶ Deploy';} load(true);},25000);
+}
+async function logsInline(id,btn){
+  const box=document.getElementById('logs-'+id); if(!box) return; box.style.display='block'; box.querySelector('pre').innerText='Loading logs...';
+  try{const r=await fetch(`/api/projects/${id}/deploys`,{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); if(!d.length) box.querySelector('pre').innerText='No deploys yet.'; else box.querySelector('pre').innerText=`Status: ${d[0].status}\nTime: ${new Date(d[0].created_at).toLocaleString()}\n\n${d[0].logs||'No logs'}`;}catch(e){box.querySelector('pre').innerText='Failed: '+e.message;}
+}
+async function openDetail(id){
+  const p=allProjects.find(x=>x.id===id); if(!p) return;
+  document.getElementById('detailTitle').innerText=p.name;
+  document.getElementById('detailBody').innerHTML=`
+    <div>${badge(p.status)} <span class="muted">${esc(p.type)} • Created ${new Date(p.created_at).toLocaleString()}</span></div>
+    <div class="card"><b>Live URL</b><br><a href="https://${esc(p.subdomain)}.hosthub.com" target="_blank">https://${esc(p.subdomain)}.hosthub.com</a><br><button class="ghost" style="margin-top:8px" onclick="copyLink('${esc(p.subdomain)}')">Copy Link</button></div>
+    <div class="card"><b>Source</b><br><span class="muted">Repo:</span> ${esc(p.repo_url)}<br><span class="muted">Start:</span> <code>${esc(p.start_command)}</code><br><span class="muted">Branch:</span> ${esc(p.branch||'main')}</div>
+    <div class="row"><button onclick="deploy(${p.id},this)">▶ Deploy Now</button><button class="ghost" onclick="loadDeployDetail(${p.id})">Refresh Logs</button></div>
+    <div id="detail-logs" style="margin-top:12px"><pre>Click Refresh Logs</pre></div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+  loadDeployDetail(id);
+}
+async function loadDeployDetail(id){
+  const box=document.getElementById('detail-logs'); if(!box) return; box.innerHTML='<pre>Loading...</pre>';
+  try{const r=await fetch(`/api/projects/${id}/deploys`,{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); if(!d.length) box.innerHTML='<pre>No deploys yet.</pre>'; else box.innerHTML=d.slice(0,5).map(x=>`<div class="card" style="margin:8px 0"><b>${esc(x.status)}</b> — ${new Date(x.created_at).toLocaleString()}<pre>${esc(x.logs||'No logs')}</pre></div>`).join('');}catch(e){box.innerHTML='<pre>Failed: '+esc(e.message)+'</pre>';}
+}
+function closeDetail(){document.getElementById('detailModal').classList.remove('open');}
+async function loadDeploys(){
+  const box=document.getElementById('deploysList'); box.innerHTML='<div class="card">Loading deploys...</div>';
+  let html='';
+  for(const p of allProjects.slice(0,20)){
+    try{const r=await fetch(`/api/projects/${p.id}/deploys`,{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); if(d.length) html+=`<div class="card"><b>${esc(p.name)}</b> ${badge(d[0].status)}<br><span class="muted">${new Date(d[0].created_at).toLocaleString()}</span><pre>${esc((d[0].logs||'').slice(0,2000))}</pre></div>`;}catch{}
+  }
+  box.innerHTML=html||'<div class="card">No deploys yet.</div>';
+}
+function copyLink(sub){const l=`https://${sub}.hosthub.com`; navigator.clipboard.writeText(l).then(()=>alert('Copied: '+l));}
+function copyToken(){navigator.clipboard.writeText(token).then(()=>alert('Token copied - keep it secret'));}
+function logout(){localStorage.removeItem('token'); location.href='/';}
+document.getElementById('apiUrl').innerText=location.origin;
 load();
-</script></body></html>
+clearInterval(autoRefresh); autoRefresh=setInterval(()=>{ if(document.getElementById('view-projects').style.display!=='none') load(true); }, 15000);
+document.getElementById('detailModal').addEventListener('click',e=>{ if(e.target.id==='detailModal') closeDetail(); });
+</script>
+</body></html>
