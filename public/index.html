@@ -1,15 +1,190 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Host Hub - Host Your App Like Render</title>
-<style>body{font-family:system-ui;background:#0a0a0a;color:#fff;margin:0;padding:40px;text-align:center}h1{font-size:48px}a{background:#fff;color:#000;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:700}input,button{padding:12px;margin:6px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}button{background:#fff;color:#000;font-weight:700;cursor:pointer}.card{background:#111;border:1px solid #222;padding:20px;border-radius:12px;max-width:480px;margin:20px auto;text-align:left}</style>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host Hub — Host Your App Like Render</title>
+<meta name="description" content="Host Hub - Deploy your website, app and API. Connect 【entity-GitHub¦canonical_name=GitHub】. Get a live link.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#08080a;--card:#121215;--border:#232327;--muted:#9a9a9a;--green:#22c55e}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#fff;margin:0}
+header{max-width:1100px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:22px}
+header b span{color:#888;font-weight:400}
+header nav{display:flex;gap:8px;align-items:center}
+a{color:#fff;text-decoration:none}
+input,button{padding:13px 14px;border-radius:9px;border:1px solid #333;background:#111;color:#fff;font-size:14px;outline:none;width:100%}
+input:focus{border-color:#fff}
+button{background:#fff;color:#000;font-weight:700;cursor:pointer;border:1px solid #fff}
+button.ghost{background:transparent;color:#fff;border-color:#333}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hero{max-width:1100px;margin:0 auto;padding:48px 24px 20px;text-align:center}
+.hero h1{font-size:56px;line-height:1.05;letter-spacing:-1.5px;margin:0}
+.hero h1 span{color:#888}
+.hero p{color:var(--muted);font-size:18px;max-width:640px;margin:18px auto}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.hero .cta a,.hero .cta button{width:auto;padding:14px 22px;border-radius:10px;font-weight:700}
+.hero .cta .primary{background:#fff;color:#000}
+.hero .cta .secondary{background:transparent;color:#fff;border:1px solid #333;padding:14px 22px;border-radius:10px}
+.badge{display:inline-block;border:1px solid #333;border-radius:999px;padding:6px 12px;font-size:12px;color:#aaa;margin-bottom:16px}
+.grid{max-width:1100px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:14px;text-align:left}
+.card h3{margin:0 0 8px}
+.card p{color:var(--muted);font-size:14px;margin:0;line-height:1.5}
+.code{background:#000;border:1px solid #222;border-radius:12px;padding:16px;text-align:left;max-width:720px;margin:24px auto;font-family:ui-monospace,monospace;font-size:13px;line-height:1.7;overflow:auto}
+.code span{color:#4ade80}
+.auth-wrap{max-width:1100px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+.auth-card{background:var(--card);border:1px solid var(--border);padding:24px;border-radius:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{padding:10px;font-size:14px}
+.tabs button.active{background:#fff;color:#000}
+.muted{color:var(--muted);font-size:13px}
+.msg{margin-top:10px;font-size:13px;min-height:18px}
+.msg.err{color:#f87171}
+.msg.ok{color:#4ade80}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.steps li{background:var(--card);border:1px solid var(--border);padding:16px;border-radius:12px}
+.steps li b{display:block;margin-bottom:4px}
+.steps li span{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--border);padding:24px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:800px){.hero h1{font-size:36px}.grid{grid-template-columns:1fr}.auth-wrap{grid-template-columns:1fr}header{padding:14px 16px}}
+</style>
 </head><body>
-<h1>Host Hub</h1><p>Deploy your website & app. Connect GitHub. Get a live link.</p>
-<a href="/dashboard.html">Go to Dashboard →</a>
-<div class="card"><h3>Create Account</h3><input id="name" placeholder="Full Name"><br><input id="email" placeholder="Email"><br><input id="pass" type="password" placeholder="Password"><br><button onclick="signup()">Create Free Account</button><p id="msg"></p></div>
+
+<header>
+  <b>Host Hub <span>Hub</span></b>
+  <nav>
+    <a href="#features" style="color:#aaa;font-size:14px">Features</a>
+    <a href="#how" style="color:#aaa;font-size:14px">How it works</a>
+    <button class="ghost" style="width:auto" onclick="showAuth('login')">Login</button>
+    <button style="width:auto" onclick="showAuth('signup')">Get Started Free →</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="badge">● REAL CLOUD HOSTING • LIKE RENDER • FREE TO START</div>
+  <h1>Deploy your app.<br><span>Get a live link in minutes.</span></h1>
+  <p>Host Hub deploys your website, app and API from 【entity-GitHub¦canonical_name=GitHub】. No VPS. No Termux. No Linux commands. Just connect and deploy.</p>
+  <div class="cta">
+    <button class="primary" onclick="scrollToAuth('signup')">Start Deploying Free →</button>
+    <a class="secondary" href="/dashboard.html">Go to Dashboard →</a>
+  </div>
+  <div class="code">
+    <span>$</span> git push origin main<br>
+    <span>→</span> Host Hub detects push<br>
+    <span>→</span> Docker builds your repo<br>
+    <span>→</span> Live at https://my-app.hosthub.com
+  </div>
+</section>
+
+<section class="grid" id="features">
+  <div class="card"><h3>🌐 Web Service</h3><p>Host Node.js, Python, APIs and full apps. Real Docker containers, real logs.</p></div>
+  <div class="card"><h3>📄 Static Site</h3><p>Host HTML, React, portfolios and business websites. Fast, free, always online.</p></div>
+  <div class="card"><h3>⚙️ Background Worker</h3><p>Run jobs, bots and background tasks that need to stay running.</p></div>
+  <div class="card"><h3>📜 Real Logs</h3><p>See exactly what your app is doing. Building, live, failed — no guessing.</p></div>
+  <div class="card"><h3>🔗 Custom Domain Ready</h3><p>Start with my-app.hosthub.com. Add your own domain later.</p></div>
+  <div class="card"><h3>🆓 Free Plan</h3><p>Start free. No card required. Upgrade later when you grow.</p></div>
+</section>
+
+<section class="auth-wrap" id="how">
+  <div>
+    <h2 style="margin:0;font-size:28px">How Host Hub works</h2>
+    <p class="muted">Same flow as Render. 3 steps.</p>
+    <ul class="steps">
+      <li><b>1. Create account</b><span>Sign up free on this page. No card.</span></li>
+      <li><b>2. Create project</b><span>Paste your 【entity-GitHub¦canonical_name=GitHub】 repo URL + start command like <code>npm start</code>.</span></li>
+      <li><b>3. Deploy</b><span>Host Hub clones, builds in Docker, and gives you a live link.</span></li>
+    </ul>
+    <div class="card" style="margin-top:16px"><b>Example repo must have:</b><p style="margin-top:8px">• Dockerfile <b>OR</b> package.json<br>• A start script that listens on PORT<br>• Public 【entity-GitHub¦canonical_name=GitHub】 repo (private coming soon)</p></div>
+  </div>
+
+  <div class="auth-card" id="authCard">
+    <div class="tabs">
+      <button id="tab-signup" class="active" onclick="showAuth('signup')">Create Account</button>
+      <button id="tab-login" onclick="showAuth('login')">Login</button>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="pane-signup">
+      <h3 style="margin:0 0 4px">Create Free Account</h3>
+      <p class="muted" style="margin:0 0 14px">Start hosting in 2 minutes.</p>
+      <input id="name" placeholder="Full Name" autocomplete="name">
+      <input id="email" placeholder="Email" autocomplete="email" style="margin-top:10px">
+      <input id="pass" type="password" placeholder="Password — min 6 characters" autocomplete="new-password" style="margin-top:10px">
+      <button onclick="signup()" id="signupBtn" style="margin-top:14px">Create Free Account →</button>
+      <div id="msg-signup" class="msg"></div>
+      <p class="muted" style="margin-top:12px">By signing up you agree to Host Hub Terms. No spam.</p>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="pane-login" style="display:none">
+      <h3 style="margin:0 0 4px">Welcome back</h3>
+      <p class="muted" style="margin:0 0 14px">Login to your dashboard.</p>
+      <input id="login-email" placeholder="Email" autocomplete="email">
+      <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+      <button onclick="login()" id="loginBtn" style="margin-top:14px">Login →</button>
+      <div id="msg-login" class="msg"></div>
+      <p class="muted" style="margin-top:12px">Forgot password? Contact support — reset coming soon.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Host Hub — Real Hosting Platform • Built like Render • © 2026 Host Hub • <a href="/dashboard.html">Dashboard</a></footer>
+
 <script>
-async function signup(){
- const name=document.getElementById('name').value, email=document.getElementById('email').value, password=document.getElementById('pass').value;
- const r=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})});
- const d=await r.json(); if(d.token){localStorage.setItem('token',d.token); location.href='/dashboard.html';} else document.getElementById('msg').innerText=d.error;
+// If already logged in, go straight to dashboard
+if(localStorage.getItem('token')){ /* keep on landing, user can click Dashboard */ }
+
+function showAuth(mode){
+  document.getElementById('pane-signup').style.display = mode==='signup' ? 'block':'none';
+  document.getElementById('pane-login').style.display = mode==='login' ? 'block':'none';
+  document.getElementById('tab-signup').classList.toggle('active', mode==='signup');
+  document.getElementById('tab-login').classList.toggle('active', mode==='login');
 }
-</script></body></html>
+function scrollToAuth(mode){
+  showAuth(mode);
+  document.getElementById('authCard').scrollIntoView({behavior:'smooth'});
+}
+function setMsg(id, text, ok){
+  const el=document.getElementById(id);
+  el.innerText=text;
+  el.className='msg '+(ok?'ok':'err');
+}
+async function signup(){
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const password=document.getElementById('pass').value;
+  if(!name||!email||!password){ setMsg('msg-signup','All fields are required.'); return; }
+  if(!email.includes('@')){ setMsg('msg-signup','Enter a valid email.'); return; }
+  if(password.length<6){ setMsg('msg-signup','Password must be at least 6 characters.'); return; }
+  const btn=document.getElementById('signupBtn'); btn.disabled=true; btn.innerText='Creating...';
+  try{
+    const r=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})});
+    const d=await r.json();
+    if(d.token){ localStorage.setItem('token',d.token); localStorage.setItem('hosthub_user',JSON.stringify(d.user||{name,email})); setMsg('msg-signup','Account created! Redirecting...',true); setTimeout(()=>location.href='/dashboard.html',600); }
+    else setMsg('msg-signup', d.error||'Signup failed. Try another email.');
+  }catch(e){ setMsg('msg-signup','Network error: '+e.message); }
+  btn.disabled=false; btn.innerText='Create Free Account →';
+}
+async function login(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const password=document.getElementById('login-pass').value;
+  if(!email||!password){ setMsg('msg-login','Email and password required.'); return; }
+  const btn=document.getElementById('loginBtn'); btn.disabled=true; btn.innerText='Logging in...';
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const d=await r.json();
+    if(d.token){ localStorage.setItem('token',d.token); localStorage.setItem('hosthub_user',JSON.stringify(d.user||{email})); setMsg('msg-login','Login success! Redirecting...',true); setTimeout(()=>location.href='/dashboard.html',600); }
+    else setMsg('msg-login', d.error||'Login failed.');
+  }catch(e){ setMsg('msg-login','Network error: '+e.message); }
+  btn.disabled=false; btn.innerText='Login →';
+}
+// Enter key submits
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('pane-signup').style.display!=='none') signup();
+    else login();
+  }
+});
+</script>
+</body></html>
